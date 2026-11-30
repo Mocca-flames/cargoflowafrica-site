@@ -116,9 +116,9 @@ export default function ContactDesktop() {
                     </div>
                     <div>
                       <span className={styles.contactLabel}>Telephone &amp; WhatsApp</span>
-                      <a href="tel:+27837451986" className={styles.contactLink}>+27 81 758 4591</a>
+                      <a href="tel:+27837451986" className={styles.contactLink}>+27 83 745 1986</a>
                       <a href="https://wa.me/27837451986" className={styles.contactLink} target="_blank" rel="noopener noreferrer">
-                        WhatsApp: +27 81 758 4591
+                        WhatsApp: +27 83 745 1986
                       </a>
                     </div>
                   </li>
