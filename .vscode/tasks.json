@@ -1,0 +1,44 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build Next.js application",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Remove temporary screenshots",
+			"type": "shell",
+			"command": "Remove-Item",
+			"args": [
+				"-LiteralPath",
+				"C:\\Users\\MauriX\\Documents\\DEVS\\cargo_flow\\cargoflow-nextjs\\process-mobile.png",
+				"C:\\Users\\MauriX\\Documents\\DEVS\\cargo_flow\\cargoflow-nextjs\\process-mobile-fixed.png",
+				"-Force",
+				"-ErrorAction",
+				"SilentlyContinue"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Clean process audit screenshots",
+			"type": "shell",
+			"command": "rm",
+			"args": [
+				"-f",
+				"process-mobile.png",
+				"process-mobile-fixed.png"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

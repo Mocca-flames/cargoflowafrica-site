@@ -17,6 +17,7 @@
 
 .intro {
   margin-bottom: var(--space-8);
+  margin-inline: 1.25rem;
   position: relative;
   z-index: 1;
 }
@@ -26,18 +27,20 @@
 }
 
 .heading {
+  max-width: 20ch;
   font-size: clamp(1.85rem, 7vw, 2.35rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
   color: var(--color-primary-foreground);
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .body {
+  max-width: 34rem;
   margin-top: var(--space-3);
-  font-size: 0.95rem;
-  color: rgba(248, 244, 235, 0.7);
+  font-size: 0.9375rem;
+  color: rgba(248, 244, 235, 0.82);
   line-height: 1.65;
 }
 
@@ -48,7 +51,7 @@
   flex-direction: column;
   gap: 1.25rem;
   list-style: none;
-  padding: 0 0 0 2rem;
+  padding: 0 1.25rem 0 3.25rem;
   margin: 0;
 }
 
@@ -56,14 +59,14 @@
 .timeline::before {
   content: "";
   position: absolute;
-  left: 0.85rem;
-  top: 1rem;
-  bottom: 2rem;
+  left: 1.875rem;
+  top: 1.625rem;
+  bottom: 1.625rem;
   width: 2px;
   background: linear-gradient(
     to bottom,
     var(--color-accent-gold) 0%,
-    rgba(212, 164, 76, 0.3) 100%
+    rgba(212, 164, 76, 0.5) 100%
   );
 }
 
@@ -79,9 +82,8 @@
 /* Step node on timeline */
 .nodeMarker {
   position: absolute;
-  left: -2rem;
+  left: -2.125rem;
   top: 1.25rem;
-  transform: translateX(-50%);
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
@@ -99,9 +101,9 @@
 
 .stepTop {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.65rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .iconWrap {
@@ -118,15 +120,56 @@
 }
 
 .stepTitle {
-  font-size: 1.05rem;
+  font-size: clamp(1.05rem, 4.5vw, 1.125rem);
   font-weight: 600;
   color: var(--color-primary-foreground);
   line-height: 1.25;
+  padding-top: 0.125rem;
 }
 
 .stepBody {
-  font-size: 0.85rem;
-  color: rgba(248, 244, 235, 0.75);
-  line-height: 1.6;
+  font-size: 0.9375rem;
+  color: rgba(248, 244, 235, 0.82);
+  line-height: 1.65;
   margin: 0;
+}
+
+@media (max-width: 359px) {
+  .intro {
+    margin-inline: 1rem;
+  }
+
+  .timeline {
+    padding-left: 2.875rem;
+    padding-right: 1rem;
+  }
+
+  .timeline::before {
+    left: 1.625rem;
+  }
+
+  .nodeMarker {
+    left: -1.875rem;
+  }
+
+  .stepCard {
+    padding: 1rem;
+  }
+
+  .stepTitle {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .intro,
+  .timeline {
+    width: 680px;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .timeline {
+    padding-right: 0;
+  }
 }
