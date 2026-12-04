@@ -45,3 +45,7 @@ next-env.d.ts
 /public/email/truck-test.png
 /public/email/truck_crane.png
 /public/email/vertical.png
+
+
+# Tools
+/tools

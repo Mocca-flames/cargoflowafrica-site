@@ -1,21 +1,29 @@
+/* ============================================================
+   Industries (mobile) — Scroll-locked full-screen stage
+   Mirrors desktop: 4 sticky full-height slides pin the viewport and
+   advance on scroll. Imagery is 9:16 vertical; until the real assets
+   land, a per-sector gradient placeholder is shown. 2x2 dock.
+   ============================================================ */
+
 .section {
   padding-top: var(--space-14);
-  padding-bottom: var(--space-16);
+  padding-bottom: 0;
   border-top: 1px solid var(--color-border);
   background: var(--color-canvas);
 }
 
+/* ── Minimal cream intro header ── */
 .intro {
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-8);
 }
 
 .heading {
+  margin-top: var(--space-2);
   font-size: clamp(1.85rem, 7vw, 2.35rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
   color: var(--color-foreground);
-  margin-top: var(--space-2);
 }
 
 .body {
@@ -25,31 +33,27 @@
   line-height: 1.65;
 }
 
-/* ── Image-forward stack ── */
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.showcase {
+/* ── Scroll runway: 4 sticky full-height slides ── */
+.track {
   position: relative;
-  min-height: 480px;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1.25rem;
-  isolation: isolate;
-  background-color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-md);
+  width: 100%;
 }
 
+.slide {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  /* Bottom padding keeps the copy clear of the 2x2 dock. */
+  padding: 1.25rem 1.25rem 8rem;
+  background-color: var(--color-ink);
+}
+
+/* Real 9:16 vertical image (drop in via industry.mobileImage). */
 .image {
   position: absolute;
   inset: 0;
@@ -59,98 +63,89 @@
   object-fit: cover;
 }
 
-/* Accessibility scrim — bottom-anchored for thumb-height readability. */
+/* Placeholder shown until a 9:16 mobile image is provided. */
+.imagePlaceholder {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-visual);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1c4a3f 0%, #0b1613 100%);
+}
+
+.slide:nth-child(2) .imagePlaceholder {
+  background: linear-gradient(160deg, #3a4a1c 0%, #0b1613 100%);
+}
+
+.slide:nth-child(3) .imagePlaceholder {
+  background: linear-gradient(160deg, #4a3a1c 0%, #0b1613 100%);
+}
+
+.slide:nth-child(4) .imagePlaceholder {
+  background: linear-gradient(160deg, #2a2a4a 0%, #0b1613 100%);
+}
+
+.placeholderNum {
+  font-family: var(--font-display);
+  font-size: 42vw;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(248, 244, 235, 0.05);
+  letter-spacing: -0.04em;
+}
+
+/* Bottom-anchored scrim keeps the top ~55% of the photo clean. */
 .scrim {
   position: absolute;
   inset: 0;
   z-index: var(--z-data);
   background: linear-gradient(
     to top,
-    rgba(10, 18, 14, 0.95) 0%,
-    rgba(10, 18, 14, 0.82) 40%,
-    rgba(10, 18, 14, 0.3) 75%,
-    rgba(10, 18, 14, 0.12) 100%
+    rgba(8, 14, 11, 0.95) 0%,
+    rgba(8, 14, 11, 0.72) 42%,
+    rgba(8, 14, 11, 0) 78%
   );
+  pointer-events: none;
 }
 
-/* ── Content (primary layer) ── */
+/* ── Minimal copy block (4 elements only) ── */
 .content {
   position: relative;
   z-index: var(--z-text);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.875rem;
+  gap: 0.85rem;
+  width: 100%;
   color: #f8f4eb;
 }
 
-.catBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: var(--radius-full);
-  background: rgba(212, 164, 76, 0.14);
-  border: 1px solid rgba(212, 164, 76, 0.45);
-  color: var(--color-accent-gold);
+.microLabel {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.catBadgeIcon {
-  display: inline-flex;
-}
-
-.catBadgeIcon svg {
-  width: 13px;
-  height: 13px;
+  color: var(--color-accent-gold);
 }
 
 .title {
-  font-size: clamp(1.5rem, 6.5vw, 1.75rem);
+  margin: 0;
+  font-size: clamp(1.75rem, 8vw, 2.25rem);
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.15;
+  line-height: 1.08;
   color: #f8f4eb;
+  text-wrap: balance;
+}
+
+.tagline {
   margin: 0;
-}
-
-.narrative {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: rgba(248, 244, 235, 0.85);
-  margin: 0;
-}
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: rgba(248, 244, 235, 0.92);
-}
-
-.statIcon {
-  display: inline-flex;
-  color: var(--color-accent-gold);
-}
-
-.statIcon svg {
-  width: 13px;
-  height: 13px;
+  max-width: 100%;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgba(248, 244, 235, 0.88);
 }
 
 .cta {
@@ -162,32 +157,81 @@
 
 .ctaArrow {
   display: inline-flex;
+  transition: transform var(--transition-base);
 }
 
-/* ── Floating glassmorphic micro-badge (depth layer) ── */
-.floatBadge {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: var(--z-text);
-  display: inline-flex;
+.cta:hover .ctaArrow,
+.cta:focus-visible .ctaArrow {
+  transform: translateX(4px);
+}
+
+/* ── Bottom sector dock: pinned 2x2 frosted grid ── */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-nav);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  background: rgba(8, 14, 11, 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tab {
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.7rem;
-  border-radius: var(--radius-full);
-  background: rgba(248, 244, 235, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(12px) saturate(1.3);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  color: #f8f4eb;
-  font-size: 0.68rem;
-  font-weight: 500;
-  max-width: calc(100% - 2rem);
-  box-shadow: 0 6px 18px -6px rgba(8, 26, 21, 0.55);
-  pointer-events: none;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border-top: 3px solid transparent;
+  color: rgba(248, 244, 235, 0.6);
+  text-align: left;
+  text-decoration: none;
+  transition: color var(--transition-base),
+    border-color var(--transition-base), background-color var(--transition-base);
 }
 
-.floatBadgeIcon {
-  display: inline-flex;
+.tab:hover,
+.tab:focus-visible {
+  color: #f8f4eb;
+  background-color: rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+
+.tab:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-accent-gold);
+}
+
+.tabActive {
+  border-top-color: var(--color-accent-gold);
+  color: #f8f4eb;
+}
+
+.tabIndex {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
   color: var(--color-accent-gold);
+  opacity: 0.75;
+  transition: opacity var(--transition-base);
+}
+
+.tabActive .tabIndex {
+  opacity: 1;
+}
+
+.tabLabel {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaArrow,
+  .tab,
+  .tabIndex {
+    transition: none;
+  }
 }

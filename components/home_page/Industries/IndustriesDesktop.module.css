@@ -1,49 +1,67 @@
+/* ============================================================
+   Industries (desktop) — Scroll-locked full-screen stage
+   Pure CSS: each full-viewport slide is `position: sticky`, so the
+   viewport pins on the section and each scroll step advances to the
+   next sector (the incoming slide wipes up over the previous one).
+   Scrolling past the last slide releases the pin. No GSAP, no JS.
+   ============================================================ */
+
 .section {
   padding-top: var(--space-24);
-  padding-bottom: var(--space-32);
+  padding-bottom: 0;
   border-top: 1px solid var(--color-border);
+  background: var(--color-canvas);
 }
 
+/* ── Minimal cream intro header (aligned to site container) ── */
 .intro {
-  max-width: 36rem;
-  margin-bottom: var(--space-16);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--space-10);
+  align-items: end;
+  margin-bottom: var(--space-12);
+}
+
+.introLead {
+  grid-column: span 7;
+}
+
+.introAside {
+  grid-column: span 5;
 }
 
 .heading {
+  margin-top: var(--space-2);
   font-size: clamp(2.25rem, 4vw, 3.25rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
+  color: var(--color-foreground);
 }
 
 .body {
-  margin-top: var(--space-6);
   color: var(--color-muted);
   line-height: 1.75;
 }
 
-/* ── Cinematic showcase stack ── */
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  list-style: none;
-  padding: 0;
-  margin: 0;
+/* ── Scroll runway: 4 sticky full-height slides = 4 screens of lock ── */
+.track {
+  position: relative;
+  width: 100%;
 }
 
-.showcase {
-  position: relative;
-  min-height: 540px;
-  border-radius: var(--radius-2xl);
-  overflow: hidden;
+.slide {
+  position: sticky;
+  top: 0;
   display: flex;
   align-items: center;
-  padding: var(--space-16);
-  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  /* Extra bottom padding keeps the copy clear of the docked rail. */
+  padding: 3rem clamp(1.5rem, 7vw, 7rem) 5.5rem;
   background-color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-lg);
 }
 
 .image {
@@ -53,39 +71,38 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.02);
-  transition: transform 900ms var(--ease-cinematic);
 }
 
-@media (hover: hover) {
-  .showcase:hover .image {
-    transform: scale(1.055);
-  }
-}
-
-/* Accessibility scrim — guarantees light-text contrast over any imagery. */
-.scrim {
+/* Directional text scrim — only behind the text half (~55% width) so the
+   truck photography stays crisp and dominant on the opposite side. */
+.scrimText {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
   z-index: var(--z-data);
+  width: 55%;
   background: linear-gradient(
     to right,
-    rgba(10, 18, 14, 0.92) 0%,
-    rgba(10, 18, 14, 0.65) 50%,
-    rgba(10, 18, 14, 0.2) 100%
+    rgba(8, 14, 11, 0.9) 0%,
+    rgba(8, 14, 11, 0.6) 55%,
+    rgba(8, 14, 11, 0) 100%
   );
+  pointer-events: none;
 }
 
-.showcaseFlip .scrim {
+.slideFlip .scrimText {
+  left: auto;
+  right: 0;
   background: linear-gradient(
     to left,
-    rgba(10, 18, 14, 0.92) 0%,
-    rgba(10, 18, 14, 0.65) 50%,
-    rgba(10, 18, 14, 0.2) 100%
+    rgba(8, 14, 11, 0.9) 0%,
+    rgba(8, 14, 11, 0.6) 55%,
+    rgba(8, 14, 11, 0) 100%
   );
 }
 
-/* ── Foreground content (primary layer) ── */
+/* ── Minimal copy block (4 elements only) ── */
 .content {
   position: relative;
   z-index: var(--z-text);
@@ -93,83 +110,39 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-5);
-  max-width: 34rem;
+  max-width: 40rem;
   color: #f8f4eb;
 }
 
-.showcaseFlip .content {
+.slideFlip .content {
   margin-left: auto;
 }
 
-.catBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius-full);
-  background: rgba(212, 164, 76, 0.14);
-  border: 1px solid rgba(212, 164, 76, 0.45);
-  color: var(--color-accent-gold);
+.microLabel {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.catBadgeIcon {
-  display: inline-flex;
-}
-
-.catBadgeIcon svg {
-  width: 15px;
-  height: 15px;
-}
-
-.title {
-  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  color: #f8f4eb;
-  text-wrap: balance;
-  margin: 0;
-}
-
-.narrative {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: rgba(248, 244, 235, 0.82);
-  max-width: 44ch;
-  margin: 0;
-}
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: rgba(248, 244, 235, 0.92);
-}
-
-.statIcon {
-  display: inline-flex;
   color: var(--color-accent-gold);
 }
 
-.statIcon svg {
-  width: 15px;
-  height: 15px;
+.title {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  color: #f8f4eb;
+  text-wrap: balance;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: rgba(248, 244, 235, 0.88);
 }
 
 .cta {
@@ -187,66 +160,71 @@
   transform: translateX(4px);
 }
 
-/* ── Floating glassmorphic micro-badges (depth layer) ── */
-.floatBadge {
-  position: absolute;
-  z-index: var(--z-text);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 0.95rem;
-  border-radius: var(--radius-full);
-  background: rgba(248, 244, 235, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+/* ── Bottom sector dock: pinned frosted rail across the whole lock ── */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-nav);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(8, 14, 11, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: var(--space-4) var(--space-3);
+  border-top: 3px solid transparent;
+  color: rgba(248, 244, 235, 0.6);
+  text-align: left;
+  text-decoration: none;
+  transition: color var(--transition-base),
+    border-color var(--transition-base), background-color var(--transition-base);
+}
+
+.tab:hover,
+.tab:focus-visible {
   color: #f8f4eb;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  white-space: nowrap;
-  box-shadow: 0 8px 24px -8px rgba(8, 26, 21, 0.55);
-  pointer-events: none;
+  background-color: rgba(255, 255, 255, 0.04);
+  outline: none;
 }
 
-.floatBadgeIcon {
-  display: inline-flex;
+.tab:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-accent-gold);
+}
+
+.tabActive {
+  border-top-color: var(--color-accent-gold);
+  color: #f8f4eb;
+}
+
+.tabActive .tabIndex {
+  opacity: 1;
+}
+
+.tabIndex {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
   color: var(--color-accent-gold);
+  opacity: 0.75;
 }
 
-.floatBadgeTop {
-  top: 1.75rem;
-  right: 1.75rem;
+.tabLabel {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
-.floatBadgeBottom {
-  bottom: 1.75rem;
-  right: 1.75rem;
-}
-
-.showcaseFlip .floatBadgeTop {
-  right: auto;
-  left: 1.75rem;
-}
-
-.showcaseFlip .floatBadgeBottom {
-  right: auto;
-  left: 1.75rem;
-}
-
-/* Narrow desktop widths: keep the layout breathing, drop the lower chip. */
-@media (max-width: 1250px) {
-  .floatBadgeBottom {
-    display: none;
-  }
-}
-
-@media (max-width: 1200px) {
-  .showcase {
-    min-height: 480px;
-    padding: var(--space-10);
-  }
-
-  .stack {
-    gap: var(--space-10);
+@media (prefers-reduced-motion: reduce) {
+  .ctaArrow,
+  .tab {
+    transition: none;
   }
 }

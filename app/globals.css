@@ -22,6 +22,7 @@ html {
      the browser pulls the section into place when you stop near it,
      and never forces a jump from across the page. */
   scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
 }
 
 html {

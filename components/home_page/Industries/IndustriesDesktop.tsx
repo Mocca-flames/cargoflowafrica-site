@@ -1,14 +1,73 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { INDUSTRIES } from "@/lib/data/industries";
 import { withBase } from "@/lib/withBase";
-import {
-  ARROW_RIGHT,
-  BADGE_ICONS,
-  CHECK_MARK,
-  SECTOR_ICONS,
-} from "./icons";
+import { ARROW_RIGHT } from "./icons";
 import styles from "./IndustriesDesktop.module.css";
 
+const DOCK_LABELS: Record<string, string> = {
+  "mining-minerals": "Mining & Minerals",
+  agriculture: "Agriculture",
+  construction: "Construction",
+  "project-cargo": "Project Cargo",
+};
+
+const pad = (n: number) => String(n + 1).padStart(2, "0");
+
 export default function IndustriesDesktop() {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+
+  // Track which slide is currently pinned so the dock can highlight it.
+  useEffect(() => {
+    let raf = 0;
+    const compute = () => {
+      raf = 0;
+      const track = trackRef.current;
+      const slides = slideRefs.current.filter(Boolean) as HTMLDivElement[];
+      if (!track || slides.length === 0) return;
+      const trackTop = track.getBoundingClientRect().top + window.scrollY;
+      const h = slides[0].offsetHeight || window.innerHeight;
+      const raw = (window.scrollY - trackTop) / h;
+      const idx = Math.max(0, Math.min(slides.length - 1, Math.round(raw)));
+      setActive(idx);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(compute);
+    };
+    compute();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const goTo = useCallback((index: number) => {
+    const track = trackRef.current;
+    const slides = slideRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (!track || slides.length === 0) return;
+    const next = Math.max(0, Math.min(slides.length - 1, index));
+    const trackTop = track.getBoundingClientRect().top + window.scrollY;
+    const h = slides[0].offsetHeight || window.innerHeight;
+    window.scrollTo({ top: trackTop + next * h, behavior: "smooth" });
+  }, []);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goTo(active + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goTo(active - 1);
+    }
+  };
+
   return (
     <section
       id="industries"
@@ -17,86 +76,93 @@ export default function IndustriesDesktop() {
     >
       <div className="container">
         <div className={styles.intro}>
-          <span className="section-label">Cargo &amp; Industries We Support</span>
-          <h2 id="industries-heading-desktop" className={`font-serif ${styles.heading}`}>
-            Moving the commodities that drive business.
-          </h2>
-          <p className={styles.body}>
-            Cargo Flow Africa Transport Group supports businesses operating
-            across a broad range of commodity and commercial sectors.
-          </p>
+          <div className={styles.introLead}>
+            <span className="section-label">Cargo &amp; Industries We Support</span>
+            <h2
+              id="industries-heading-desktop"
+              className={`font-serif ${styles.heading}`}
+            >
+              Moving the commodities that drive business.
+            </h2>
+          </div>
+          <div className={styles.introAside}>
+            <p className={styles.body}>
+              Cargo Flow Africa Transport Group supports businesses operating
+              across a broad range of commodity and commercial sectors.
+            </p>
+          </div>
         </div>
+      </div>
 
-        <ul className={styles.stack} role="list">
+      <div className={styles.track} ref={trackRef}>
+        {INDUSTRIES.map((industry, i) => {
+          const flipped = i % 2 === 1;
+          return (
+            <div
+              key={industry.id}
+              id={industry.id}
+              ref={(el) => {
+                slideRefs.current[i] = el;
+              }}
+              className={`${styles.slide} ${flipped ? styles.slideFlip : ""}`}
+            >
+              <img
+                className={styles.image}
+                src={withBase(industry.image)}
+                alt={industry.imageAlt}
+                style={{ objectPosition: industry.focal }}
+                sizes="100vw"
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+              <div className={styles.scrimText} aria-hidden="true" />
+
+              <div className={styles.content}>
+                <span className={styles.microLabel}>
+                  {pad(i)} / {industry.category}
+                </span>
+                <h3 className={`font-serif ${styles.title}`}>
+                  {industry.title}
+                </h3>
+                <p className={styles.tagline}>{industry.tagline}</p>
+                <a
+                  className={`btn btn-cta btn-lg ${styles.cta}`}
+                  href={industry.cta.href}
+                >
+                  {industry.cta.label}
+                  <span className={styles.ctaArrow} aria-hidden="true">
+                    {ARROW_RIGHT}
+                  </span>
+                </a>
+              </div>
+            </div>
+          );
+        })}
+
+        <nav
+          className={styles.dock}
+          aria-label="Jump to a sector"
+          onKeyDown={handleKeyDown}
+        >
           {INDUSTRIES.map((industry, i) => {
-            const flipped = i % 2 === 1;
+            const isActive = i === active;
             return (
-              <li
+              <a
                 key={industry.id}
-                className={`${styles.showcase} ${flipped ? styles.showcaseFlip : ""}`}
+                href={`#${industry.id}`}
+                aria-current={isActive ? "true" : undefined}
+                className={`${styles.tab} ${isActive ? styles.tabActive : ""}`}
               >
-                <img
-                  className={styles.image}
-                  src={withBase(industry.image)}
-                  alt={industry.imageAlt}
-                  style={{ objectPosition: industry.focal }}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-                <div className={styles.scrim} aria-hidden="true" />
-
-                {industry.badges.map((badge, b) => (
-                  <span
-                    key={badge.label}
-                    className={`${styles.floatBadge} ${
-                      b === 0 ? styles.floatBadgeTop : styles.floatBadgeBottom
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <span className={styles.floatBadgeIcon} aria-hidden="true">
-                      {BADGE_ICONS[badge.icon]}
-                    </span>
-                    {badge.label}
-                  </span>
-                ))}
-
-                <div className={styles.content}>
-                  <span className={styles.catBadge}>
-                    <span className={styles.catBadgeIcon} aria-hidden="true">
-                      {SECTOR_ICONS[industry.icon]}
-                    </span>
-                    {industry.category}
-                  </span>
-
-                  <h3 className={`font-serif ${styles.title}`}>{industry.title}</h3>
-
-                  <p className={styles.narrative}>{industry.narrative}</p>
-
-                  <ul className={styles.stats} role="list">
-                    {industry.stats.map((stat) => (
-                      <li key={stat} className={styles.stat}>
-                        <span className={styles.statIcon} aria-hidden="true">
-                          {CHECK_MARK}
-                        </span>
-                        {stat}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <a
-                    className={`btn btn-cta btn-lg ${styles.cta}`}
-                    href={industry.cta.href}
-                  >
-                    {industry.cta.label}
-                    <span className={styles.ctaArrow} aria-hidden="true">
-                      {ARROW_RIGHT}
-                    </span>
-                  </a>
-                </div>
-              </li>
+                <span className={styles.tabIndex} aria-hidden="true">
+                  {pad(i)}
+                </span>
+                <span className={styles.tabLabel}>
+                  {DOCK_LABELS[industry.id] ?? industry.title}
+                </span>
+              </a>
             );
           })}
-        </ul>
+        </nav>
       </div>
     </section>
   );
